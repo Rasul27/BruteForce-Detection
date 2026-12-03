@@ -1,0 +1,7 @@
+
+Nov 23 14:00:01 ubuntu sshd[3001]: Failed password for admin from 192.0.2.50 port 22 ssh2
+Nov 23 14:00:10 ubuntu sshd[3002]: Failed password for student from 192.0.2.50 port 22 ssh2
+Nov 23 14:00:20 ubuntu sshd[3003]: Failed password for manager from 192.0.2.50 port 22 ssh2
+Nov 23 14:00:30 ubuntu sshd[3004]: Failed password for support from 192.0.2.50 port 22 ssh2
+Nov 23 14:01:00 ubuntu sshd[3005]: Failed password for user1 from 192.0.2.50 port 22 ssh2
+Nov 23 14:01:10 ubuntu sshd[3006]: Failed password for user2 from 192.0.2.50 port 22 ssh2
