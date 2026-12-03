@@ -13,22 +13,26 @@ attempts in SSH logs and comparison of three detection methods.
 ```
 python main.py                      # data/sample_auth.log
 python main.py data/risk_test.log --year 2026
+python generate_dataset.py --seed 1 --days 3   # synthetic labelled log
+python evaluate.py --seeds 10 --days 3          # Precision / Recall / FPR table
 python -m pytest
 ```
 
 ## Structure
 ```
 log_parser.py     parsing auth.log into Event objects
+generate_dataset.py  synthetic logs with ground-truth labels
+evaluate.py       Precision / Recall / FPR for the methods
 models.py         Event, Alert
 detectors/        the three methods (+ common.py with the sliding window)
 data/             sample logs
 tests/            unit tests
-reports/          experiment results (planned)
+reports/          experiment results (results.md)
 ```
 
 ## Roadmap
 - [x] parser, three detectors, tests
-- [ ] labelled synthetic log generator + Precision / Recall / FPR
+- [x] labelled synthetic log generator + Precision / Recall / FPR
 - [ ] SQLite storage
 - [ ] REST API
 - [ ] Streamlit dashboard
