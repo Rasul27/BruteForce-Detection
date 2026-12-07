@@ -26,6 +26,7 @@ def detect_ip_bruteforce(events, threshold=5, window_seconds=60):
                 attempts=len(chunk),
                 ip_address=ip,
                 unique_accounts=len({e.username for e in chunk}),
+                source_ips={ip},
             ))
 
     alerts.sort(key=lambda a: a.start)

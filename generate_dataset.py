@@ -2,9 +2,10 @@
 
 Why it exists: to compute Precision / Recall / FPR we must know which log
 lines belong to real attacks. The generator mixes normal activity (including
-"hard" cases that look suspicious but are not) with four kinds of attacks:
+"hard" cases that look suspicious but are not) with five kinds of attacks:
 
   brute_force        one IP hammers one account quickly
+  brute_force_success  the same, and the attacker finally logs in
   password_spraying  one IP tries many accounts, a few attempts each
   distributed        one account is attacked from many IPs, few attempts per IP
   slow_low           one IP, one account, one attempt every 1.5-3 minutes
@@ -35,7 +36,8 @@ COMMON_NAMES = [
     "manager", "dev", "ftpuser", "backup", "demo", "operator", "info", "sales",
 ]
 
-ATTACK_KINDS = ["brute_force", "password_spraying", "distributed", "slow_low"]
+ATTACK_KINDS = ["brute_force", "brute_force_success", "password_spraying",
+                "distributed", "slow_low"]
 NAT_IP = "10.0.0.5"          # shared office address
 SCRIPT_IP = "10.0.2.50"      # server with a misconfigured script
 
@@ -139,13 +141,15 @@ def _generate_attack(b, rng, kind, attack_id, start, used_ips):
     attack = Attack(attack_id, kind, start, start)
     ts = start
 
-    if kind == "brute_force":
+    if kind in ("brute_force", "brute_force_success"):
         ip = _random_public_ip(rng, used_ips)
         user = rng.choice(["root", "admin", "ubuntu", "deploy"])
         attack.ips, attack.usernames = {ip}, {user}
         for _ in range(rng.randint(30, 150)):
             b.failed(ts, user, ip)
             ts += timedelta(seconds=rng.uniform(0.5, 3))
+        if kind == "brute_force_success":
+            b.accepted(ts, user, ip)  # the guess finally worked
 
     elif kind == "password_spraying":
         ip = _random_public_ip(rng, used_ips)
@@ -179,7 +183,7 @@ def _generate_attack(b, rng, kind, attack_id, start, used_ips):
 
 
 def generate_dataset(seed=0, days=3, start=datetime(2026, 11, 20),
-                     benign_per_day=150, attacks_per_day=4):
+                     benign_per_day=150, attacks_per_day=5):
     """Return (log_lines, attacks, episodes). Same seed -> same dataset."""
     rng = random.Random(seed)
     b = _Builder(rng)

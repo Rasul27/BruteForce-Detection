@@ -36,6 +36,7 @@ def detect_account_bruteforce(events, threshold=5, window_seconds=60):
                 attempts=len(chunk),
                 username=username,
                 unique_ips=unique_ips,
+                source_ips={e.ip_address for e in chunk},
             ))
 
     alerts.sort(key=lambda a: a.start)

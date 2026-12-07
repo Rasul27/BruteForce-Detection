@@ -15,12 +15,16 @@ def print_alerts(title, alerts, empty_text):
 
     for a in alerts:
         target = f"IP: {a.ip_address}" if a.ip_address else f"User: {a.username}"
+        if a.ip_address and a.username:
+            target += f" -> User: {a.username}"
         line = (f"ALERT | {target} | Attempts: {a.attempts} | "
                 f"{a.start:%Y-%m-%d %H:%M:%S} - {a.end:%H:%M:%S} | Severity: {a.severity}")
-        if a.username:
+        if a.username and a.unique_ips:
             line += f" | Unique IPs: {a.unique_ips}"
         if a.risk_score is not None:
             line += f" | Risk: {a.risk_score}/100"
+        if a.compromised:
+            line += " | COMPROMISED: successful login after failures"
         print(line)
         for reason in a.reasons:
             print(f"   - {reason}")

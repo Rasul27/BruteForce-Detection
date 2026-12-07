@@ -96,3 +96,50 @@ def test_risk_two_attacks_two_alerts():
     first = [ev(i, user=f"u{i}") for i in range(6)]
     second = [ev(3 * 3600 + i, user=f"u{i}") for i in range(6)]
     assert len(detect_risk_based(first + second)) == 2
+
+
+# ---------- Risk-based: account signals, merging, compromise ----------
+
+def test_risk_single_attacker_gives_one_merged_alert():
+    alerts = detect_risk_based([ev(i) for i in range(10)])
+    assert len(alerts) == 1
+    assert alerts[0].ip_address == "192.0.2.1"
+    assert alerts[0].username == "admin"
+
+
+def test_risk_distributed_attack_is_detected_on_the_account():
+    events = [ev(i * 2 + j, ip=f"198.51.100.{j}") for j in range(6) for i in range(3)]
+    alerts = detect_risk_based(events)
+    assert len(alerts) == 1
+    assert alerts[0].username == "admin"
+    assert alerts[0].ip_address is None
+    assert alerts[0].unique_ips == 6
+    assert alerts[0].risk_score >= 70
+    assert detect_ip_bruteforce(events) == []  # each IP stays below the threshold
+
+
+def test_risk_success_after_failures_from_same_ip_is_compromise():
+    events = [ev(i, user="root") for i in range(8)]
+    events.append(ev(9, user="root", status=SUCCESS))
+    alerts = detect_risk_based(events)
+    assert len(alerts) == 1
+    assert alerts[0].compromised
+    assert alerts[0].severity == "HIGH"
+
+
+def test_risk_success_from_another_ip_is_not_compromise():
+    events = [ev(i, user="root", ip="203.0.113.9") for i in range(8)]
+    events.append(ev(9, user="root", ip="10.0.1.5", status=SUCCESS))  # the real owner
+    alerts = detect_risk_based(events)
+    assert alerts and not any(a.compromised for a in alerts)
+
+
+def test_risk_typos_then_success_is_not_an_alert():
+    events = [ev(i * 5) for i in range(4)] + [ev(25, status=SUCCESS)]
+    assert detect_risk_based(events) == []
+
+
+def test_alerts_carry_their_source_ips():
+    assert detect_ip_bruteforce([ev(i) for i in range(6)])[0].source_ips == {"192.0.2.1"}
+    events = [ev(i, ip=f"198.51.100.{i}") for i in range(6)]
+    assert detect_account_bruteforce(events)[0].source_ips == {f"198.51.100.{i}" for i in range(6)}
